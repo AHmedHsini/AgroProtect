@@ -37,7 +37,7 @@ public class SinistreController {
     @PostMapping
     @Operation(summary = "Créer un nouveau sinistre", 
                description = "Permet à un utilisateur de créer un sinistre")
-    //@PreAuthorize("hasRole('USER') or hasRole('EXPERT') or hasRole('ADMIN')")  // TEMPORARY: Disabled for testing
+    @PreAuthorize("hasAnyRole('USER', 'AGRICULTEUR', 'FARMER', 'EXPERT', 'ADMIN')")
     public ResponseEntity<SinistreResponse> createSinistre(@Valid @RequestBody CreateSinistreRequest request) {
         SinistreResponse response = sinistreService.createSinistre(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
