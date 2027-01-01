@@ -41,7 +41,7 @@ spring:
 
 # JWT Configuration (using HMAC for dev simplicity)
 jwt:
-  secret-key: agroprotect-dev-secret-key-2026-super-secure-hmac-key-for-development
+  secret-key: ${JWT_SECRET_KEY}
   access-token-ttl: 900000      # 15 minutes
   refresh-token-ttl: 604800000  # 7 days
   issuer: agroprotect-identity
@@ -49,7 +49,7 @@ jwt:
 # ML Service Configuration
 ml-service:
   url: http://localhost:8001
-  api-key: agro-protect-ml-service-2026-secure-key
+  api-key: ${ML_API_KEY:}
   timeout-seconds: 30
   confidence-threshold: 0.85
 
@@ -59,7 +59,7 @@ security:
     allowed-origins: "*"
     allowed-methods: "*"
     allowed-headers: "*"
-  aes-secret-key: ZGV2U2VjcmV0S2V5MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=
+  aes-secret-key: ${AES_SECRET_KEY}
   password:
     min-length: 8
     require-uppercase: true

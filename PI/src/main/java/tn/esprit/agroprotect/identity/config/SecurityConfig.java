@@ -65,8 +65,7 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/health/**",
-            "/actuator/health",
-            "/v1/microassurance/**"  // Microassurance endpoints (accessed via /api/v1/microassurance/*)
+            "/actuator/health"
     };
 
     // Internal service endpoints (require service-to-service auth)

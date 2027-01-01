@@ -81,6 +81,7 @@ spring:
 
 # JWT Configuration
 jwt:
+  secret-key: ${JWT_SECRET_KEY}
   private-key: ${JWT_PRIVATE_KEY:}
   public-key: ${JWT_PUBLIC_KEY:}
   access-token-ttl: ${JWT_ACCESS_TTL:900000}      # 15 minutes in milliseconds
@@ -89,7 +90,7 @@ jwt:
 
 # Security Configuration (legacy location - retained for compatibility)
 security:
-  aes-secret-key: ${AES_SECRET_KEY:1v0VJZc+3/7L9m4kQ5xN2oP8yU6wF1bE7xV2zD5qW8c=}
+  aes-secret-key: ${AES_SECRET_KEY}
   password:
     min-length: 12
     require-uppercase: true
