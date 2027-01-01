@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 public class JwtConfig {
 
-    @Value("${jwt.secret-key:agroprotect-dev-secret-key-2026-super-secure-hmac-key}")
+    @Value("${jwt.secret-key}")
     private String secretKey;
 
     @Value("${jwt.access-token-ttl}")

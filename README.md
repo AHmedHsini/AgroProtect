@@ -1,199 +1,99 @@
-# 🌱 AgroProtect — Smart Agricultural Scoring & Decision System
+# AgroProtect: agricultural micro-insurance platform
 
-AgroProtect is an intelligent agricultural decision-support platform designed to evaluate farm viability, reduce investment risk, and recommend optimal crop strategies using data-driven analysis and machine learning.
+AgroProtect is a team project from the FinTech engineering programme at ESPRIT (Tunis). It explores financial services for small farms: micro-insurance, farm credit, investment, a marketplace and agricultural scoring.
 
----
+The `main` branch contains the **identity service**, the **claims and indemnities service** and the **face recognition microservice**. The other modules are on the team's branches.
 
-## 🎯 Project Overview
+## My part (Ahmed Hsini)
 
-Agriculture in Tunisia faces major challenges:
-- Climate variability
-- Soil degradation
-- Financial uncertainty
-- Lack of objective evaluation tools
+- **Identity and access:** registration, login with JWT and refresh tokens, one-time codes, email verification, password reset, roles, sessions and audit logs.
+- **Claims and indemnities:** the workflow from a farmer's claim to its decision and payout record.
+- **Biometric login:** a Python FastAPI microservice that extracts and compares face embeddings, called from the Spring Boot application.
 
-AgroProtect addresses these issues by transforming complex agricultural data into:
-- 📊 A reliable agricultural score
-- 🌾 Smart crop recommendations
-- 💰 Investment decisions (FINANCER / SURVEILLER / REFUSER)
+## How a claim moves
 
----
+```mermaid
+flowchart LR
+    A[Declared] --> B[Under evaluation]
+    B -->|expert or admin| C[Validated]
+    B -->|expert or admin| D[Refused]
+    C -->|admin| E[Indemnity pending]
+    E -->|admin| F[Paid]
+    E -->|admin| G[Cancelled]
+```
 
-## 🧠 Key Features
+Farmers see only their own claims. Experts and administrators see all of them. The services check each status change. For example, an indemnity that is no longer pending cannot be cancelled. "Paid" is a recorded status: no real payment provider is connected.
 
-### 🔹 1. Agricultural Scoring Engine
-Multi-dimensional scoring based on:
-- 🌱 Agronomic factors (soil quality, pH, organic matter)
-- 🌦️ Climate data (rainfall)
-- 🛰️ Productivity (NDVI satellite data)
-- 📈 Stability (historical performance)
-- 📊 Market analysis (FAO data)
+## Architecture
 
----
+```mermaid
+flowchart LR
+    Client --> API[Spring Boot API :8080]
+    API --> MySQL[(MySQL)]
+    API --> Redis[(Redis)]
+    API --> Face[FastAPI face service :8001]
+```
 
-### 🔹 2. Machine Learning Integration
-- Model: Linear Regression (Scikit-learn)
-- Predicts agricultural viability score
-- Continuous learning via Data Feedback Loop
+| Part | Technology |
+|---|---|
+| API | Java 17, Spring Boot 3.2, Spring Security, Spring Data JPA, MapStruct |
+| Data | MySQL, Redis |
+| Face service | Python, FastAPI, face_recognition (dlib) |
+| API documentation | OpenAPI / Swagger UI |
 
----
+## Main endpoints
 
-### 🔹 3. Market-Oriented Intelligence 🇹🇳
-Focus on Tunisian food security:
-- Import dependency analysis
-- FAO data integration
-- Strategic crop prioritization
+All paths start with `/api`.
 
-**Formula:**
-ImportDependencyRatio = Import / (Production + Import)
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/v1/auth/register`, `/v1/auth/login`, `/v1/auth/refresh` | Accounts and tokens |
+| POST | `/v1/auth/otp/send`, `/v1/auth/otp/verify` | One-time codes |
+| POST | `/v1/biometric/enroll`, `/v1/biometric/verify` | Face enrolment and check |
+| POST | `/v1/microassurance/sinistres` | Declare a claim |
+| PATCH | `/v1/microassurance/sinistres/{id}/start-evaluation`, `/validate`, `/refuse` | Process a claim |
+| POST | `/v1/microassurance/sinistres/{id}/indemnisations` | Create an indemnity |
+| PATCH | `/v1/microassurance/indemnisations/{id}/pay`, `/cancel` | Close an indemnity |
 
+## Run it locally
 
----
+You need Java 17, Maven, MySQL, Redis and Python 3.9 or later.
 
-### 🔹 4. Smart Crop Recommendation
-Recommends optimal crops based on:
-- Soil compatibility
-- Climate conditions
-- Market demand
+1. Create a MySQL database named `agroprotect_db`.
+2. Set two required environment variables. The application does not start without them:
 
----
+   - `JWT_SECRET_KEY`: a random text of at least 32 characters
+   - `AES_SECRET_KEY`: 32 random bytes in Base64, for example from `openssl rand -base64 32`
 
-### 🔹 5. Decision Support System
-Final output:
-- ✅ FINANCER
-- ⚠️ SURVEILLER
-- ❌ REFUSER
+   The database, Redis and email settings are optional. Their names and defaults are in `PI/src/main/resources/application.yml`.
+3. Start the API:
 
----
+   ```bash
+   cd PI
+   mvn spring-boot:run
+   ```
 
-## 🏗️ System Architecture
-            +----------------------+
-            |   External APIs      |
-            | Soil | Weather | FAO |
-            +----------+-----------+
-                       |
-                       v
-            +----------------------+
-            |   Spring Boot API    |
-            |  (Scoring Engine)    |
-            +----------+-----------+
-                       |
-                       v
-            +----------------------+
-            |  ML Microservice     |
-            |  (Flask + Python)    |
-            +----------------------+
+4. Start the face service:
 
-            
-## 🧩 Project Structure
+   ```bash
+   cd ml-face
+   pip install -r requirements.txt
+   python main_mvc.py
+   ```
 
+5. Open `http://localhost:8080/api/swagger-ui.html`.
 
-AgroProtect/
-│
-├── controllers/ # REST APIs
-├── services/ # Business logic (Scoring, Decision)
-├── repositories/ # Database access
-├── entities/ # JPA models
-├── dto/ # Data Transfer Objects
-│
-├── ml-service/ # Python ML microservice
-│ ├── app.py
-│ ├── model.pkl
-│ └── data.csv
-│
-└── config/ # Configuration files
+If the `face_recognition` library is not installed, the face service returns mock results for development only.
 
----
+## Tests
 
-## ⚙️ Technologies Used
+```bash
+cd PI
+mvn test
+```
 
-### Backend
-- Java 17
-- Spring Boot
-- Spring Data JPA
-- REST API
+The tests use real JWTs and an in-memory database to check who can create, read and process claims.
 
-### Machine Learning
-- Python
-- Flask
-- Scikit-learn
-- Pandas
+## Status
 
-### Data Sources
-- FAO (Food and Agriculture Organization)
-- Satellite NDVI APIs
-- Soil APIs (ISRIC)
-
----
-
-## 📊 Scoring Formula
-FinalScore =
-0.25 * Agronomic +
-0.20 * Climate +
-0.20 * Productivity +
-0.15 * Stability +
-0.20 * Market
-
----
-
-## 🚀 API Endpoints (Examples)
-
-| Method | Endpoint | Description |
-|--------|---------|------------|
-| GET | /api/scoring/{terrainId} | Calculate score |
-| GET | /api/scoring/breakdown | Detailed scores |
-| GET | /api/decision/{terrainId} | Final decision |
-| GET | /api/recommendation/{terrainId} | Crop recommendation |
-
----
-
-## 🔁 Machine Learning Flow
-
-1. Data collected from scoring
-2. Sent to ML microservice
-3. Prediction returned
-4. Data stored for retraining
-5. Model updated continuously
-
----
-
-## 🧪 Testing
-
-- Postman for API testing
-- Unit tests for services
-- Mock APIs for external integrations
-
----
-
-## 🔐 Robustness
-
-- API fallback mechanisms
-- Error handling (try/catch)
-- ML fallback to rule-based scoring
-
----
-
-## 📈 Future Improvements
-
-- Deep Learning models
-- Real-time data integration
-- Advanced dashboards
-- Asynchronous microservices architecture
-
----
-
-## 🤝 Contribution
-
-This project was developed as part of an academic research initiative focused on agricultural innovation and financial inclusion.
-
----
-
-## 📌 Author
-
-- Your Name
-
----
-
-## 📄 License
-
-This project is for academic and research purposes.
+This is a student project and is not ready for production. The tests cover claim access only; the identity service and the face service still need their own.

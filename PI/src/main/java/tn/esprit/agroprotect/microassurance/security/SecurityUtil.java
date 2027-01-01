@@ -1,11 +1,12 @@
 package tn.esprit.agroprotect.microassurance.security;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
+import tn.esprit.agroprotect.microassurance.exception.ForbiddenException;
 
 import java.util.List;
 import java.util.Set;
@@ -21,39 +22,24 @@ public class SecurityUtil {
     private final UserLookupService userLookupService;
 
     /**
-     * Récupère l'ID de l'utilisateur depuis le token JWT
-     * Extracts UUID from JWT subject claim and resolves it to a database user ID
+     * Récupère l'ID en base de l'utilisateur connecté
      */
     public Long getCurrentUserId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        
-        // If no authentication (testing), return a test user ID
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            return 1L;  // TEMPORARY: Test user ID
-        }
-        
-        // Get user UUID from 'sub' claim (subject)
-        String userUuid = jwt.getSubject();
-        
-        if (userUuid == null || userUuid.isEmpty()) {
-            return 1L;  // TEMPORARY: Fallback test user ID
-        }
-        
-        // Use UserLookupService to resolve UUID to database ID
-        return userLookupService.getUserIdByUuid(userUuid);
+        return userLookupService.getUserIdByUuid(getCurrentUserUuid());
     }
 
     /**
-     * Récupère l'UUID de l'utilisateur depuis le token JWT
+     * Récupère l'UUID de l'utilisateur connecté (nom du principal défini par JwtAuthenticationFilter)
      */
     public String getCurrentUserUuid() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            return null;
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ForbiddenException("Authentification requise");
         }
-        
-        return jwt.getSubject();
+
+        return authentication.getName();
     }
 
     /**

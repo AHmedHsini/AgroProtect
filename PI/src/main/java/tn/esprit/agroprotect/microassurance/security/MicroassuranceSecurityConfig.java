@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 @EnableMethodSecurity(prePostEnabled = true)
 public class MicroassuranceSecurityConfig {
 
-    @Value("${spring.jwt.secret-key:agroprotect-dev-secret-key-2026-super-secure-hmac-key}")
+    @Value("${jwt.secret-key}")
     private String jwtSecretKey;
 
     @Bean
